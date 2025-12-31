@@ -1,0 +1,2892 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Curated Web // Infinite</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <!-- Google Fonts: Inter for minimalism -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        background-color: #000000;
+        color: #e5e5e5;
+        font-family: "Inter", sans-serif;
+      }
+
+      /* Minimalist Scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #000;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #333;
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #555;
+      }
+
+      .site-card {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .site-card:hover {
+        transform: translateY(-2px);
+        border-color: #fff;
+      }
+
+      .category-tag {
+        font-size: 0.65rem;
+        letter-spacing: 0.05em;
+      }
+
+      /* AI Input Styling */
+      .ai-input:focus {
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+      }
+
+      /* Filter Chip Styling */
+      .filter-chip {
+        transition: all 0.2s;
+        white-space: nowrap;
+      }
+      .filter-chip.active {
+        background-color: #fff;
+        color: #000;
+        border-color: #fff;
+      }
+
+      /* Loading Animation for AI */
+      @keyframes pulse-white {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+      .animate-pulse-fast {
+        animation: pulse-white 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+
+      /* Highlight effect for AI Search Results */
+      .ai-highlight {
+        border-color: #a855f7 !important; /* Purple border */
+        box-shadow: 0 0 20px rgba(168, 85, 247, 0.15);
+        background-color: rgba(168, 85, 247, 0.05);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col p-6 md:p-12 max-w-7xl mx-auto">
+    <!-- Header -->
+    <header
+      class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-end border-b border-white/20 pb-6 gap-6"
+    >
+      <div>
+        <h1
+          class="text-3xl md:text-5xl font-bold tracking-tight text-white mb-2"
+        >
+          Curated Web
+          <span class="text-purple-500 text-lg align-top ml-1">AI</span>
+        </h1>
+        <div class="flex flex-col md:flex-row md:items-center gap-3">
+          <p class="text-gray-500 text-sm md:text-base">
+            A massive collection of useful, useless, and interesting corners of
+            the internet.
+          </p>
+          <!-- NEW: Creator Profile Button -->
+          <button
+            onclick="toggleProfile()"
+            class="w-fit text-[10px] font-bold text-purple-400 hover:text-purple-300 uppercase tracking-widest border border-purple-500/30 px-3 py-1 rounded-full bg-purple-500/10 hover:bg-purple-500/20 transition-all"
+          >
+            <i class="fa-solid fa-user-astronaut mr-1"></i> Creator Profile
+          </button>
+        </div>
+      </div>
+
+      <!-- AI Curator Search -->
+      <div class="w-full md:w-auto flex flex-col items-end gap-2">
+        <div class="relative w-full md:w-96 group">
+          <div
+            class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"
+          >
+            <i
+              class="fa-solid fa-sparkles text-purple-500 group-focus-within:animate-pulse"
+            ></i>
+          </div>
+          <input
+            type="text"
+            id="ai-search-input"
+            class="ai-input block w-full pl-10 pr-20 py-3 bg-neutral-900 border border-neutral-700 rounded-lg text-sm text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 focus:bg-neutral-800 transition-colors"
+            placeholder="Ask the curator... (e.g., 'Find me tools for students')"
+          />
+          <button
+            onclick="askCurator()"
+            id="btn-curator"
+            class="absolute inset-y-1 right-1 px-4 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded transition-colors"
+          >
+            ASK
+          </button>
+        </div>
+        <div
+          class="flex justify-between w-full text-xs font-mono text-gray-600"
+        >
+          <span id="ai-status"></span>
+          <span id="count-display">LOADING...</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Category Filters -->
+    <nav
+      id="category-filters"
+      class="flex gap-2 overflow-x-auto pb-4 mb-6 mask-fade scrollbar-hide select-none"
+    >
+      <button
+        onclick="filterBy('All')"
+        class="filter-chip active px-4 py-1.5 rounded-full border border-neutral-700 bg-neutral-900 text-gray-400 text-xs font-bold hover:border-neutral-500 hover:text-white uppercase"
+      >
+        All
+      </button>
+      <!-- Categories injected via JS -->
+    </nav>
+
+    <!-- Grid Layout -->
+    <main
+      id="grid-container"
+      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+    >
+      <!-- Cards injected via JS -->
+    </main>
+
+    <!-- NEW: Creator Profile Modal -->
+    <div
+      id="profile-modal"
+      class="fixed inset-0 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300"
+    >
+      <!-- Backdrop -->
+      <div
+        class="absolute inset-0 bg-black/80 backdrop-blur-sm"
+        onclick="toggleProfile()"
+      ></div>
+
+      <!-- Card -->
+      <div
+        class="relative bg-neutral-900 border border-neutral-700 p-8 rounded-2xl max-w-sm w-full mx-4 shadow-2xl transform scale-95 transition-transform duration-300"
+        id="profile-card"
+      >
+        <button
+          onclick="toggleProfile()"
+          class="absolute top-4 right-4 text-gray-500 hover:text-white transition-colors"
+        >
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+
+        <div class="flex flex-col items-center text-center">
+          <div
+            class="w-24 h-24 rounded-full bg-gradient-to-tr from-purple-500 to-blue-500 p-[2px] mb-4 shadow-lg shadow-purple-500/20"
+          >
+            <div
+              class="w-full h-full rounded-full bg-neutral-800 flex items-center justify-center overflow-hidden"
+            >
+              <i class="fa-solid fa-user-astronaut text-4xl text-gray-400"></i>
+            </div>
+          </div>
+
+          <h2 class="text-2xl font-bold text-white mb-1">Devdeep Saha</h2>
+          <span
+            class="text-purple-400 text-xs uppercase tracking-widest font-semibold mb-4 bg-purple-500/10 px-2 py-0.5 rounded"
+            >Curator & Developer</span
+          >
+
+          <p class="text-gray-400 text-sm leading-relaxed mb-6">
+            My socials are down below
+          </p>
+
+          <div class="flex gap-4">
+            <a
+              href="https://github.com/devdeepsaha"
+              class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:bg-white/10 hover:text-white transition-colors"
+              ><i class="fa-brands fa-github"></i
+            ></a>
+            <a
+              href="https://x.com/saha_devde83464"
+              class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:bg-white/10 hover:text-white transition-colors"
+              ><i class="fa-brands fa-twitter"></i
+            ></a>
+            <a
+              href="https://www.linkedin.com/in/devdeep-saha-3b4570260/"
+              class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:bg-white/10 hover:text-white transition-colors"
+              ><i class="fa-brands fa-linkedin"></i
+            ></a>
+            <a
+              href="https://www.instagram.com/devdeepsaha/"
+              class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:bg-white/10 hover:text-white transition-colors"
+              ><i class="fa-brands fa-instagram"></i
+            ></a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer
+      class="mt-12 py-6 border-t border-white/10 text-center text-gray-600 text-xs"
+    >
+      <p>&copy; 2024 Devdeep Saha. No tracking. No ads. AI Powered.</p>
+    </footer>
+
+    <script type="module">
+      import { GoogleGenerativeAI } from "https://esm.run/@google/generative-ai";
+
+      // --- CONFIG ---
+      const apiKey = ""; // System will provide the key
+      const genAI = new GoogleGenerativeAI(apiKey);
+      const model = genAI.getGenerativeModel({
+        model: "gemini-2.5-flash-preview-09-2025",
+      });
+
+      // --- DATA (300+ Sites) ---
+      const sites = [
+        // --- TOOLS & UTILITIES ---
+        {
+          name: "10 Minute Mail",
+          url: "https://10minutemail.com/",
+          desc: "Get a temporary email address to sign up for sites without spam.",
+          cat: "Tool",
+          icon: "fa-envelope-open-text",
+        },
+        {
+          name: "PriceHistory",
+          url: "https://pricehistoryapp.com/",
+          desc: "Track price history on Amazon.in, Flipkart, and Myntra.",
+          cat: "Tool",
+          icon: "fa-chart-line",
+        },
+        {
+          name: "Just Delete Me",
+          url: "https://backgroundchecks.org/justdeleteme/",
+          desc: "Direct links to delete your accounts from web services.",
+          cat: "Tool",
+          icon: "fa-user-xmark",
+        },
+        {
+          name: "Have I Been Pwned",
+          url: "https://haveibeenpwned.com/",
+          desc: "Check if your email or phone number has been in a data breach.",
+          cat: "Security",
+          icon: "fa-shield-halved",
+        },
+        {
+          name: "Remove.bg",
+          url: "https://www.remove.bg/",
+          desc: "Remove the background from any image automatically in 5 seconds.",
+          cat: "Tool",
+          icon: "fa-eraser",
+        },
+        {
+          name: "Privnote",
+          url: "https://privnote.com/",
+          desc: "Send notes that will self-destruct after being read.",
+          cat: "Tool",
+          icon: "fa-note-sticky",
+        },
+        {
+          name: "TosDR",
+          url: "https://tosdr.org/",
+          desc: "Terms of Service; Didn't Read. Summarizes site policies.",
+          cat: "Info",
+          icon: "fa-file-contract",
+        },
+        {
+          name: "Fast.com",
+          url: "https://fast.com/",
+          desc: "Check your internet speed in the cleanest way possible.",
+          cat: "Tool",
+          icon: "fa-gauge-high",
+        },
+        {
+          name: "Down For Everyone Or Just Me",
+          url: "https://downforeveryoneorjustme.com/",
+          desc: "Check if a website is down for everyone or just you.",
+          cat: "Tool",
+          icon: "fa-server",
+        },
+        {
+          name: "VirusTotal",
+          url: "https://www.virustotal.com/",
+          desc: "Analyze suspicious files and URLs to detect malware.",
+          cat: "Security",
+          icon: "fa-virus",
+        },
+        {
+          name: "Ninite",
+          url: "https://ninite.com/",
+          desc: "Install and update all your favorite programs at once.",
+          cat: "Tool",
+          icon: "fa-download",
+        },
+        {
+          name: "Dictation.io",
+          url: "https://dictation.io/",
+          desc: "Accurate voice dictation in your browser.",
+          cat: "Tool",
+          icon: "fa-microphone-lines",
+        },
+        {
+          name: "My Fridge Food",
+          url: "https://myfridgefood.com/",
+          desc: "Tells you what you can make with what you have.",
+          cat: "Tool",
+          icon: "fa-carrot",
+        },
+        {
+          name: "Photopea",
+          url: "https://www.photopea.com/",
+          desc: "Advanced image editor right in your browser.",
+          cat: "Tool",
+          icon: "fa-image",
+        },
+        {
+          name: "WolframAlpha",
+          url: "https://www.wolframalpha.com/",
+          desc: "Computational intelligence. Ask it anything.",
+          cat: "Tool",
+          icon: "fa-calculator",
+        },
+        {
+          name: "TinyWow",
+          url: "https://tinywow.com/",
+          desc: "Free tools for everything: PDF, video, image editing.",
+          cat: "Tool",
+          icon: "fa-box-open",
+        },
+        {
+          name: "ManualsLib",
+          url: "https://www.manualslib.com/",
+          desc: "The ultimate library of product manuals.",
+          cat: "Resource",
+          icon: "fa-book-open",
+        },
+        {
+          name: "AlternativeTo",
+          url: "https://alternativeto.net/",
+          desc: "Crowdsourced software recommendations.",
+          cat: "Tool",
+          icon: "fa-arrow-right-arrow-left",
+        },
+        {
+          name: "FutureMe",
+          url: "https://www.futureme.org/",
+          desc: "Write a letter to your future self.",
+          cat: "Tool",
+          icon: "fa-envelope",
+        },
+        {
+          name: "Squibler",
+          url: "https://www.squibler.io/dangerous-writing-prompt-app",
+          desc: "The Most Dangerous Writing App. If you stop typing, your work is deleted.",
+          cat: "Writing",
+          icon: "fa-skull",
+        },
+        {
+          name: "Hemingway App",
+          url: "https://hemingwayapp.com/",
+          desc: "Makes your writing bold and clear.",
+          cat: "Writing",
+          icon: "fa-pen-nib",
+        },
+        {
+          name: "StackEdit",
+          url: "https://stackedit.io/",
+          desc: "In-browser Markdown editor.",
+          cat: "Tool",
+          icon: "fa-file-code",
+        },
+        {
+          name: "PDF Escape",
+          url: "https://www.pdfescape.com/",
+          desc: "Free online PDF editor and form filler.",
+          cat: "Tool",
+          icon: "fa-file-pdf",
+        },
+        {
+          name: "Carrd",
+          url: "https://carrd.co/",
+          desc: "Simple, free, fully responsive one-page sites.",
+          cat: "Design",
+          icon: "fa-id-badge",
+        },
+        {
+          name: "Squoosh",
+          url: "https://squoosh.app/",
+          desc: "Compress images without losing quality (by Google).",
+          cat: "Tool",
+          icon: "fa-compress",
+        },
+        {
+          name: "Excalidraw",
+          url: "https://excalidraw.com/",
+          desc: "Virtual whiteboard for sketching hand-drawn like diagrams.",
+          cat: "Tool",
+          icon: "fa-pencil-ruler",
+        },
+        {
+          name: "Carbon",
+          url: "https://carbon.now.sh/",
+          desc: "Create beautiful images of your source code.",
+          cat: "Dev",
+          icon: "fa-code",
+        },
+        {
+          name: "Roadmap.sh",
+          url: "https://roadmap.sh/",
+          desc: "Community driven roadmaps for developers.",
+          cat: "Dev",
+          icon: "fa-map-signs",
+        },
+        {
+          name: "Regex101",
+          url: "https://regex101.com/",
+          desc: "Build, test, and debug regex.",
+          cat: "Dev",
+          icon: "fa-bug",
+        },
+        {
+          name: "JSON Crack",
+          url: "https://jsoncrack.com/",
+          desc: "Visualize JSON data into graphs.",
+          cat: "Dev",
+          icon: "fa-diagram-project",
+        },
+        {
+          name: "Can I Use",
+          url: "https://caniuse.com/",
+          desc: "Browser support tables for modern web technologies.",
+          cat: "Dev",
+          icon: "fa-browser",
+        },
+        {
+          name: "DevDocs",
+          url: "https://devdocs.io/",
+          desc: "API documentation browser for every language.",
+          cat: "Dev",
+          icon: "fa-book-journal-whills",
+        },
+        {
+          name: "Meta Tags",
+          url: "https://metatags.io/",
+          desc: "Preview how your webpage will look on Google, Facebook, Twitter.",
+          cat: "Dev",
+          icon: "fa-tag",
+        },
+        {
+          name: "Real Favicon Generator",
+          url: "https://realfavicongenerator.net/",
+          desc: "Generate favicons for all platforms.",
+          cat: "Dev",
+          icon: "fa-icons",
+        },
+
+        // --- GAMES ---
+        {
+          name: "Akinator",
+          url: "https://en.akinator.com/",
+          desc: "The web genie that guesses your character.",
+          cat: "Game",
+          icon: "fa-user-astronaut",
+        },
+        {
+          name: "Spend Bill Gates' Money",
+          url: "https://neal.fun/spend/",
+          desc: "Try to spend all of Bill Gates' money.",
+          cat: "Game",
+          icon: "fa-money-bill-wave",
+        },
+        {
+          name: "City Guesser",
+          url: "https://virtualvacation.us/guess",
+          desc: "Watch a walking video and guess the city.",
+          cat: "Game",
+          icon: "fa-city",
+        },
+        {
+          name: "GeoGuessr",
+          url: "https://www.geoguessr.com/",
+          desc: "Guess where you are from street view imagery.",
+          cat: "Game",
+          icon: "fa-earth-americas",
+        },
+        {
+          name: "Draw a Stickman",
+          url: "https://drawastickman.com/",
+          desc: "Draw a stickman and watch it adventure.",
+          cat: "Game",
+          icon: "fa-pencil-alt",
+        },
+        {
+          name: "QWOP",
+          url: "http://www.foddy.net/Athletics.html",
+          desc: "Frustratingly difficult running game.",
+          cat: "Game",
+          icon: "fa-person-running",
+        },
+        {
+          name: "2048",
+          url: "https://play2048.co/",
+          desc: "Join numbers to reach 2048.",
+          cat: "Game",
+          icon: "fa-square",
+        },
+        {
+          name: "Cookie Clicker",
+          url: "https://orteil.dashnet.org/cookieclicker/",
+          desc: "The original idle game.",
+          cat: "Game",
+          icon: "fa-cookie",
+        },
+        {
+          name: "Agar.io",
+          url: "https://agar.io/",
+          desc: "Eat smaller cells to grow bigger.",
+          cat: "Game",
+          icon: "fa-circle",
+        },
+        {
+          name: "Slither.io",
+          url: "http://slither.io/",
+          desc: "Become the longest snake.",
+          cat: "Game",
+          icon: "fa-worm",
+        },
+        {
+          name: "Little Alchemy 2",
+          url: "https://littlealchemy2.com/",
+          desc: "Combine elements to create the world.",
+          cat: "Game",
+          icon: "fa-flask",
+        },
+        {
+          name: "Find The Invisible Cow",
+          url: "https://findtheinvisiblecow.com/",
+          desc: "Hot and cold audio game.",
+          cat: "Game",
+          icon: "fa-cow",
+        },
+        {
+          name: "Jigsaw Explorer",
+          url: "https://www.jigsawexplorer.com/",
+          desc: "Clean, ad-free online jigsaw puzzles.",
+          cat: "Game",
+          icon: "fa-puzzle-piece",
+        },
+        {
+          name: "Skribbl.io",
+          url: "https://skribbl.io/",
+          desc: "Free multiplayer drawing and guessing game.",
+          cat: "Game",
+          icon: "fa-pen",
+        },
+        {
+          name: "Krunker.io",
+          url: "https://krunker.io/",
+          desc: "Fast-paced pixelated FPS in browser.",
+          cat: "Game",
+          icon: "fa-gun",
+        },
+        {
+          name: "Slow Roads",
+          url: "https://slowroads.io/",
+          desc: "Endless driving game in generated landscapes.",
+          cat: "Game",
+          icon: "fa-car-side",
+        },
+        {
+          name: "Line Rider",
+          url: "https://www.linerider.com/",
+          desc: "Draw a track for the sledder to ride.",
+          cat: "Game",
+          icon: "fa-pencil-alt",
+        },
+        {
+          name: "Paper.io 2",
+          url: "https://paper-io.com/",
+          desc: "Conquer territory by drawing lines.",
+          cat: "Game",
+          icon: "fa-map",
+        },
+        {
+          name: "Hole.io",
+          url: "https://hole-io.com/",
+          desc: "Be a black hole and consume the city.",
+          cat: "Game",
+          icon: "fa-circle-notch",
+        },
+        {
+          name: "Diep.io",
+          url: "https://diep.io/",
+          desc: "Tank shooter upgrade game.",
+          cat: "Game",
+          icon: "fa-crosshairs",
+        },
+        {
+          name: "Codenames Online",
+          url: "https://codenames.game/",
+          desc: "The popular board game, online.",
+          cat: "Game",
+          icon: "fa-users",
+        },
+        {
+          name: "Gartic Phone",
+          url: "https://garticphone.com/",
+          desc: "The telephone game played with drawings.",
+          cat: "Game",
+          icon: "fa-phone-volume",
+        },
+        {
+          name: "Tetris",
+          url: "https://tetris.com/play-tetris",
+          desc: "The official online Tetris game.",
+          cat: "Game",
+          icon: "fa-cubes",
+        },
+        {
+          name: "Chess.com",
+          url: "https://www.chess.com/",
+          desc: "Play chess online.",
+          cat: "Game",
+          icon: "fa-chess",
+        },
+        {
+          name: "Lichess",
+          url: "https://lichess.org/",
+          desc: "Free, open-source chess.",
+          cat: "Game",
+          icon: "fa-chess-knight",
+        },
+        {
+          name: "Pokemon Showdown",
+          url: "https://pokemonshowdown.com/",
+          desc: "Pokemon battle simulator.",
+          cat: "Game",
+          icon: "fa-gamepad",
+        },
+        {
+          name: "Typeracer",
+          url: "https://play.typeracer.com/",
+          desc: "Race your typing speed against others.",
+          cat: "Game",
+          icon: "fa-keyboard",
+        },
+
+        // --- AI & EXPERIMENTS ---
+        {
+          name: "Blob Opera",
+          url: "https://artsandculture.google.com/experiment/blob-opera/AAH8_l56E9huuQ",
+          desc: "Create opera with no skills using ML.",
+          cat: "AI",
+          icon: "fa-microphone",
+        },
+        {
+          name: "This Person Does Not Exist",
+          url: "https://thispersondoesnotexist.com/",
+          desc: "AI generates realistic faces.",
+          cat: "AI",
+          icon: "fa-id-card",
+        },
+        {
+          name: "AutoDraw",
+          url: "https://www.autodraw.com/",
+          desc: "AI guesses what you're drawing and fixes it.",
+          cat: "AI",
+          icon: "fa-pen-fancy",
+        },
+        {
+          name: "Quick, Draw!",
+          url: "https://quickdraw.withgoogle.com/",
+          desc: "Teach AI by doodling.",
+          cat: "AI",
+          icon: "fa-pencil",
+        },
+        {
+          name: "Talk to Books",
+          url: "https://books.google.com/talktobooks/",
+          desc: "Browse book passages using natural language.",
+          cat: "AI",
+          icon: "fa-book",
+        },
+        {
+          name: "Runway Palette",
+          url: "https://artsexperiments.withgoogle.com/runwaypalette/",
+          desc: "Explore fashion collections by color.",
+          cat: "AI",
+          icon: "fa-palette",
+        },
+        {
+          name: "Craiyon",
+          url: "https://www.craiyon.com/",
+          desc: "AI image generator from text (formerly DALL-E mini).",
+          cat: "AI",
+          icon: "fa-image",
+        },
+        {
+          name: "Rytr",
+          url: "https://rytr.me/",
+          desc: "AI writing assistant.",
+          cat: "AI",
+          icon: "fa-pen-fancy",
+        },
+        {
+          name: "NVIDIA Canvas",
+          url: "https://www.nvidia.com/en-us/studio/canvas/",
+          desc: "Turn simple brushstrokes into realistic landscapes (App, not web, but linked info).",
+          cat: "AI",
+          icon: "fa-paint-brush",
+        },
+        {
+          name: "Deep Dream Generator",
+          url: "https://deepdreamgenerator.com/",
+          desc: "Create psychedelic art with AI.",
+          cat: "AI",
+          icon: "fa-brain",
+        },
+        {
+          name: "Character.ai",
+          url: "https://beta.character.ai/",
+          desc: "Chat with AI characters.",
+          cat: "AI",
+          icon: "fa-comments",
+        },
+        {
+          name: "Soundraw",
+          url: "https://soundraw.io/",
+          desc: "AI music generator.",
+          cat: "AI",
+          icon: "fa-music",
+        },
+        {
+          name: "Vocal Remover",
+          url: "https://vocalremover.org/",
+          desc: "Split music into vocals and instrumental.",
+          cat: "AI",
+          icon: "fa-sliders",
+        },
+        {
+          name: "Cleanup.pictures",
+          url: "https://cleanup.pictures/",
+          desc: "Remove objects from photos.",
+          cat: "AI",
+          icon: "fa-eraser",
+        },
+        {
+          name: "Brandmark",
+          url: "https://brandmark.io/",
+          desc: "AI Logo maker.",
+          cat: "AI",
+          icon: "fa-shapes",
+        },
+
+        // --- EDUCATIONAL & LEARNING ---
+        {
+          name: "Stellarium Web",
+          url: "https://stellarium-web.org/",
+          desc: "Realistic planetarium.",
+          cat: "Edu",
+          icon: "fa-star",
+        },
+        {
+          name: "The Deep Sea",
+          url: "https://neal.fun/deep-sea/",
+          desc: "Scroll to the bottom of the ocean.",
+          cat: "Edu",
+          icon: "fa-water",
+        },
+        {
+          name: "Scale of the Universe",
+          url: "https://htwins.net/scale2/",
+          desc: "Zoom from plank length to the universe.",
+          cat: "Edu",
+          icon: "fa-ruler",
+        },
+        {
+          name: "Project Gutenberg",
+          url: "https://www.gutenberg.org/",
+          desc: "60,000+ free eBooks.",
+          cat: "Library",
+          icon: "fa-book",
+        },
+        {
+          name: "Instructables",
+          url: "https://www.instructables.com/",
+          desc: "DIY everything.",
+          cat: "Edu",
+          icon: "fa-tools",
+        },
+        {
+          name: "Geacron",
+          url: "http://geacron.com/",
+          desc: "Interactive history atlas.",
+          cat: "Edu",
+          icon: "fa-globe-europe",
+        },
+        {
+          name: "Ancient Earth",
+          url: "https://dinosaurpictures.org/ancient-earth",
+          desc: "Earth 750 million years ago.",
+          cat: "Edu",
+          icon: "fa-dragon",
+        },
+        {
+          name: "Duolingo",
+          url: "https://www.duolingo.com/",
+          desc: "Learn languages for free.",
+          cat: "Edu",
+          icon: "fa-language",
+        },
+        {
+          name: "Khan Academy",
+          url: "https://www.khanacademy.org/",
+          desc: "Free world-class education.",
+          cat: "Edu",
+          icon: "fa-graduation-cap",
+        },
+        {
+          name: "TED",
+          url: "https://www.ted.com/",
+          desc: "Ideas worth spreading.",
+          cat: "Edu",
+          icon: "fa-lightbulb",
+        },
+        {
+          name: "Coursera",
+          url: "https://www.coursera.org/",
+          desc: "Courses from top universities.",
+          cat: "Edu",
+          icon: "fa-university",
+        },
+        {
+          name: "edX",
+          url: "https://www.edx.org/",
+          desc: "Free online courses from Harvard, MIT, etc.",
+          cat: "Edu",
+          icon: "fa-school",
+        },
+        {
+          name: "Codecademy",
+          url: "https://www.codecademy.com/",
+          desc: "Learn to code interactively.",
+          cat: "Edu",
+          icon: "fa-code",
+        },
+        {
+          name: "FreeCodeCamp",
+          url: "https://www.freecodecamp.org/",
+          desc: "Learn to code and help non-profits.",
+          cat: "Edu",
+          icon: "fa-laptop-code",
+        },
+        {
+          name: "W3Schools",
+          url: "https://www.w3schools.com/",
+          desc: "Web development tutorials.",
+          cat: "Edu",
+          icon: "fa-code",
+        },
+        {
+          name: "HowStuffWorks",
+          url: "https://www.howstuffworks.com/",
+          desc: "Explains how everything works.",
+          cat: "Edu",
+          icon: "fa-gear",
+        },
+        {
+          name: "Brilliant",
+          url: "https://brilliant.org/",
+          desc: "Learn math and science interactively.",
+          cat: "Edu",
+          icon: "fa-square-root-variable",
+        },
+        {
+          name: "Open Culture",
+          url: "https://www.openculture.com/",
+          desc: "Free educational media.",
+          cat: "Edu",
+          icon: "fa-book-open",
+        },
+        {
+          name: "Investopedia",
+          url: "https://www.investopedia.com/",
+          desc: "Financial education.",
+          cat: "Edu",
+          icon: "fa-chart-line",
+        },
+        {
+          name: "MuscleWiki",
+          url: "https://musclewiki.com/",
+          desc: "Exercises for every muscle.",
+          cat: "Edu",
+          icon: "fa-heart-pulse",
+        },
+        {
+          name: "History of the World",
+          url: "https://histography.io/",
+          desc: "Interactive timeline of history.",
+          cat: "Edu",
+          icon: "fa-timeline",
+        },
+        {
+          name: "WikiHow",
+          url: "https://www.wikihow.com/",
+          desc: "How to do anything.",
+          cat: "Edu",
+          icon: "fa-question",
+        },
+
+        // --- MUSIC & AUDIO ---
+        {
+          name: "Patatap",
+          url: "https://patatap.com/",
+          desc: "Create music with your keyboard.",
+          cat: "Music",
+          icon: "fa-music",
+        },
+        {
+          name: "Radio Garden",
+          url: "http://radio.garden/",
+          desc: "Listen to world radio live.",
+          cat: "Music",
+          icon: "fa-radio",
+        },
+        {
+          name: "A Soft Murmur",
+          url: "https://asoftmurmur.com/",
+          desc: "Customizable ambient sounds.",
+          cat: "Music",
+          icon: "fa-headphones",
+        },
+        {
+          name: "Radiooooo",
+          url: "https://radiooooo.com/",
+          desc: "Music by country and decade.",
+          cat: "Music",
+          icon: "fa-timeline",
+        },
+        {
+          name: "Chrome Music Lab",
+          url: "https://musiclab.chromeexperiments.com/",
+          desc: "Music experiments.",
+          cat: "Music",
+          icon: "fa-flask",
+        },
+        {
+          name: "Plink",
+          url: "http://plink.in/",
+          desc: "Multiplayer music experience.",
+          cat: "Music",
+          icon: "fa-music",
+        },
+        {
+          name: "Incredibox",
+          url: "https://incredibox.com/",
+          desc: "Create beatbox crews.",
+          cat: "Music",
+          icon: "fa-music",
+        },
+        {
+          name: "Gnoosic",
+          url: "https://www.gnoosic.com/",
+          desc: "Discover new music.",
+          cat: "Music",
+          icon: "fa-guitar",
+        },
+        {
+          name: "Drive & Listen",
+          url: "https://driveandlisten.herokuapp.com/",
+          desc: "Drive cities listening to local radio.",
+          cat: "Music",
+          icon: "fa-car",
+        },
+        {
+          name: "My Noise",
+          url: "https://mynoise.net/",
+          desc: "Custom background noise generator.",
+          cat: "Music",
+          icon: "fa-sliders",
+        },
+        {
+          name: "Poolside.fm",
+          url: "https://poolside.fm/",
+          desc: "Retro summer vibes radio.",
+          cat: "Music",
+          icon: "fa-umbrella-beach",
+        },
+        {
+          name: "Lofi Girl",
+          url: "https://lofigirl.com/",
+          desc: "Lofi beats to study/relax to.",
+          cat: "Music",
+          icon: "fa-coffee",
+        },
+        {
+          name: "Every Noise at Once",
+          url: "https://everynoise.com/",
+          desc: "Map of music genres.",
+          cat: "Music",
+          icon: "fa-map",
+        },
+        {
+          name: "SomaFM",
+          url: "https://somafm.com/",
+          desc: "Listener-supported, commercial-free radio.",
+          cat: "Music",
+          icon: "fa-broadcast-tower",
+        },
+
+        // --- ART & DESIGN ---
+        {
+          name: "Photomosh",
+          url: "https://photomosh.com/",
+          desc: "Glitch images.",
+          cat: "Art",
+          icon: "fa-camera-retro",
+        },
+        {
+          name: "Weave Silk",
+          url: "http://weavesilk.com/",
+          desc: "Draw generative art.",
+          cat: "Art",
+          icon: "fa-bezier-curve",
+        },
+        {
+          name: "This Is Sand",
+          url: "https://thisissand.com/",
+          desc: "Drop colored sand.",
+          cat: "Art",
+          icon: "fa-hourglass-half",
+        },
+        {
+          name: "Jackson Pollock",
+          url: "http://www.jacksonpollock.org/",
+          desc: "Splatter paint.",
+          cat: "Art",
+          icon: "fa-paintbrush",
+        },
+        {
+          name: "Coolors",
+          url: "https://coolors.co/",
+          desc: "Color scheme generator.",
+          cat: "Design",
+          icon: "fa-palette",
+        },
+        {
+          name: "FontSpace",
+          url: "https://www.fontspace.com/",
+          desc: "100k+ free fonts.",
+          cat: "Design",
+          icon: "fa-font",
+        },
+        {
+          name: "Pixel Art Together",
+          url: "https://pixelart.live/",
+          desc: "Collaborative pixel art.",
+          cat: "Art",
+          icon: "fa-border-all",
+        },
+        {
+          name: "Unsplash",
+          url: "https://unsplash.com/",
+          desc: "Free usable images.",
+          cat: "Resource",
+          icon: "fa-images",
+        },
+        {
+          name: "Pexels",
+          url: "https://www.pexels.com/",
+          desc: "Free stock photos/videos.",
+          cat: "Resource",
+          icon: "fa-camera",
+        },
+        {
+          name: "Behance",
+          url: "https://www.behance.net/",
+          desc: "Discover creative work.",
+          cat: "Design",
+          icon: "fa-eye",
+        },
+        {
+          name: "Dribbble",
+          url: "https://dribbble.com/",
+          desc: "Design inspiration.",
+          cat: "Design",
+          icon: "fa-basketball",
+        },
+        {
+          name: "Awwwards",
+          url: "https://www.awwwards.com/",
+          desc: "Best of web design.",
+          cat: "Design",
+          icon: "fa-trophy",
+        },
+        {
+          name: "ArtStation",
+          url: "https://www.artstation.com/",
+          desc: "Showcase for game/film art.",
+          cat: "Art",
+          icon: "fa-gamepad",
+        },
+        {
+          name: "Google Fonts",
+          url: "https://fonts.google.com/",
+          desc: "Free fonts directory.",
+          cat: "Design",
+          icon: "fa-font",
+        },
+        {
+          name: "Color Hunt",
+          url: "https://colorhunt.co/",
+          desc: "Curated color palettes.",
+          cat: "Design",
+          icon: "fa-palette",
+        },
+        {
+          name: "Noun Project",
+          url: "https://thenounproject.com/",
+          desc: "Icons for everything.",
+          cat: "Design",
+          icon: "fa-icons",
+        },
+        {
+          name: "Canva",
+          url: "https://www.canva.com/",
+          desc: "Easy graphic design.",
+          cat: "Design",
+          icon: "fa-pen-nib",
+        },
+        {
+          name: "Figma",
+          url: "https://www.figma.com/",
+          desc: "Interface design tool.",
+          cat: "Design",
+          icon: "fa-object-group",
+        },
+
+        // --- INTERACTIVE & WEIRD ---
+        {
+          name: "The Useless Web",
+          url: "https://theuselessweb.com/",
+          desc: "Random useless sites.",
+          cat: "Weird",
+          icon: "fa-door-open",
+        },
+        {
+          name: "Pointer Pointer",
+          url: "https://pointerpointer.com/",
+          desc: "People pointing at your cursor.",
+          cat: "Weird",
+          icon: "fa-hand-pointer",
+        },
+        {
+          name: "Hacker Typer",
+          url: "https://hackertyper.com/",
+          desc: "Look like a movie hacker.",
+          cat: "Fun",
+          icon: "fa-user-secret",
+        },
+        {
+          name: "WindowSwap",
+          url: "https://www.window-swap.com/",
+          desc: "View someone else's window.",
+          cat: "Visual",
+          icon: "fa-window-maximize",
+        },
+        {
+          name: "Zoom Quilt",
+          url: "https://zoomquilt.org/",
+          desc: "Infinitely zooming art.",
+          cat: "Trippy",
+          icon: "fa-infinity",
+        },
+        {
+          name: "Koalas to the Max",
+          url: "http://www.koalastothemax.com/",
+          desc: "Divide circles infinitely.",
+          cat: "Fun",
+          icon: "fa-circle-dot",
+        },
+        {
+          name: "Cat Bounce",
+          url: "https://cat-bounce.com/",
+          desc: "Bouncing cats.",
+          cat: "Weird",
+          icon: "fa-cat",
+        },
+        {
+          name: "Eel Slap",
+          url: "http://eelslap.com/",
+          desc: "Slap a man with an eel.",
+          cat: "Weird",
+          icon: "fa-fish",
+        },
+        {
+          name: "Staggering Beauty",
+          url: "http://www.staggeringbeauty.com/",
+          desc: "Wobbly worm. Flashing lights warning.",
+          cat: "Weird",
+          icon: "fa-worm",
+        },
+        {
+          name: "Paper Toilet",
+          url: "http://papertoilet.com/",
+          desc: "Unroll toilet paper.",
+          cat: "Fun",
+          icon: "fa-toilet-paper",
+        },
+        {
+          name: "Corndog.io",
+          url: "https://corndog.io/",
+          desc: "Raining corndogs.",
+          cat: "Weird",
+          icon: "fa-hotdog",
+        },
+        {
+          name: "Can't Not Tweet",
+          url: "http://cant-not-tweet-this.com/",
+          desc: "Try to click without tweeting.",
+          cat: "Fun",
+          icon: "fa-hashtag",
+        },
+        {
+          name: "My 90s TV",
+          url: "https://www.my90stv.com/",
+          desc: "90s TV simulator.",
+          cat: "Nostalgia",
+          icon: "fa-tv",
+        },
+        {
+          name: "Gravity Points",
+          url: "https://gravitypoints.com/",
+          desc: "Gravity simulation.",
+          cat: "Fun",
+          icon: "fa-magnet",
+        },
+        {
+          name: "Ball Pool",
+          url: "https://mrdoob.com/projects/chromeexperiments/ball-pool/",
+          desc: "Physics balls.",
+          cat: "Fun",
+          icon: "fa-bowling-ball",
+        },
+        {
+          name: "Pixel Thoughts",
+          url: "https://www.pixelthoughts.co/",
+          desc: "60-second meditation.",
+          cat: "Wellness",
+          icon: "fa-cloud",
+        },
+        {
+          name: "MapCrunch",
+          url: "https://www.mapcrunch.com/",
+          desc: "Random street view.",
+          cat: "Travel",
+          icon: "fa-map-location-dot",
+        },
+        {
+          name: "Archive.org",
+          url: "https://archive.org/",
+          desc: "Internet Archive.",
+          cat: "History",
+          icon: "fa-landmark",
+        },
+        {
+          name: "EarthCam",
+          url: "https://www.earthcam.com/",
+          desc: "Live webcams.",
+          cat: "Visual",
+          icon: "fa-video",
+        },
+        {
+          name: "ISS Tracker",
+          url: "https://spotthestation.nasa.gov/tracking_map.cfm",
+          desc: "Where is the ISS?",
+          cat: "Space",
+          icon: "fa-satellite",
+        },
+        {
+          name: "Astronomy Picture of the Day",
+          url: "https://apod.nasa.gov/apod/astropix.html",
+          desc: "NASA daily photo.",
+          cat: "Space",
+          icon: "fa-shuttle-space",
+        },
+        {
+          name: "BoredPanda",
+          url: "https://www.boredpanda.com/",
+          desc: "Art, design, and photography.",
+          cat: "Content",
+          icon: "fa-paw",
+        },
+        {
+          name: "Wait But Why",
+          url: "https://waitbutwhy.com/",
+          desc: "Long form stick figure blog.",
+          cat: "Content",
+          icon: "fa-person",
+        },
+        {
+          name: "Mental Floss",
+          url: "https://www.mentalfloss.com/",
+          desc: "Trivia and facts.",
+          cat: "Content",
+          icon: "fa-brain",
+        },
+        {
+          name: "Snopes",
+          url: "https://www.snopes.com/",
+          desc: "Fact checking urban legends.",
+          cat: "Info",
+          icon: "fa-magnifying-glass",
+        },
+        {
+          name: "Giphy",
+          url: "https://giphy.com/",
+          desc: "GIF search.",
+          cat: "Content",
+          icon: "fa-film",
+        },
+        {
+          name: "Information is Beautiful",
+          url: "https://informationisbeautiful.net/",
+          desc: "Data visualization.",
+          cat: "Data",
+          icon: "fa-chart-pie",
+        },
+        {
+          name: "FlightRadar24",
+          url: "https://www.flightradar24.com/",
+          desc: "Live flight tracker.",
+          cat: "Data",
+          icon: "fa-plane",
+        },
+        {
+          name: "MarineTraffic",
+          url: "https://www.marinetraffic.com/",
+          desc: "Live ship tracker.",
+          cat: "Data",
+          icon: "fa-ship",
+        },
+        {
+          name: "Internet Live Stats",
+          url: "https://www.internetlivestats.com/",
+          desc: "Real time internet stats.",
+          cat: "Data",
+          icon: "fa-chart-line",
+        },
+        {
+          name: "Worldometer",
+          url: "https://www.worldometers.info/",
+          desc: "Real time world statistics.",
+          cat: "Data",
+          icon: "fa-globe",
+        },
+        {
+          name: "Atlas Obscura",
+          url: "https://www.atlasobscura.com/",
+          desc: "Guide to hidden wonders.",
+          cat: "Travel",
+          icon: "fa-map-location-dot",
+        },
+        {
+          name: "Sleepyti.me",
+          url: "https://sleepyti.me/",
+          desc: "Sleep cycle calculator.",
+          cat: "Health",
+          icon: "fa-bed",
+        },
+        {
+          name: "Just Watch",
+          url: "https://www.justwatch.com/",
+          desc: "Streaming guide.",
+          cat: "Tool",
+          icon: "fa-tv",
+        },
+        {
+          name: "CamelCamelCamel",
+          url: "https://camelcamelcamel.com/",
+          desc: "Amazon price tracker (Global).",
+          cat: "Tool",
+          icon: "fa-chart-line",
+        },
+        {
+          name: "Supercook",
+          url: "https://www.supercook.com/",
+          desc: "Recipe by ingredient.",
+          cat: "Tool",
+          icon: "fa-utensils",
+        },
+        {
+          name: "Typing Club",
+          url: "https://www.typingclub.com/",
+          desc: "Learn to touch type.",
+          cat: "Skill",
+          icon: "fa-keyboard",
+        },
+        {
+          name: "Keybr",
+          url: "https://www.keybr.com/",
+          desc: "Typing practice.",
+          cat: "Skill",
+          icon: "fa-keyboard",
+        },
+        {
+          name: "MonkeyType",
+          url: "https://monkeytype.com/",
+          desc: "Minimalist typing test.",
+          cat: "Skill",
+          icon: "fa-keyboard",
+        },
+
+        // --- MORE UTILITIES ---
+        {
+          name: "Wetransfer",
+          url: "https://wetransfer.com/",
+          desc: "Send large files.",
+          cat: "Tool",
+          icon: "fa-paper-plane",
+        },
+        {
+          name: "Pastebin",
+          url: "https://pastebin.com/",
+          desc: "Store text online.",
+          cat: "Tool",
+          icon: "fa-paste",
+        },
+        {
+          name: "Archive.is",
+          url: "https://archive.is/",
+          desc: "Webpage capture.",
+          cat: "Tool",
+          icon: "fa-camera",
+        },
+        {
+          name: "BugMeNot",
+          url: "http://bugmenot.com/",
+          desc: "Shared logins.",
+          cat: "Tool",
+          icon: "fa-user-lock",
+        },
+        {
+          name: "Mailinator",
+          url: "https://www.mailinator.com/",
+          desc: "Public email inboxes.",
+          cat: "Tool",
+          icon: "fa-envelope",
+        },
+        {
+          name: "PrintFriendly",
+          url: "https://www.printfriendly.com/",
+          desc: "Make webpages print friendly.",
+          cat: "Tool",
+          icon: "fa-print",
+        },
+        {
+          name: "SimilarSites",
+          url: "https://www.similarsites.com/",
+          desc: "Find websites like the one you like.",
+          cat: "Tool",
+          icon: "fa-clone",
+        },
+        {
+          name: "BuiltWith",
+          url: "https://builtwith.com/",
+          desc: "See what a site is built with.",
+          cat: "Dev",
+          icon: "fa-screwdriver-wrench",
+        },
+        {
+          name: "Namechk",
+          url: "https://namechk.com/",
+          desc: "Check username availability.",
+          cat: "Tool",
+          icon: "fa-id-card",
+        },
+        {
+          name: "Eat This Much",
+          url: "https://www.eatthismuch.com/",
+          desc: "Automatic meal planner.",
+          cat: "Health",
+          icon: "fa-apple-whole",
+        },
+        {
+          name: "Darebee",
+          url: "https://darebee.com/",
+          desc: "Free fitness workouts.",
+          cat: "Health",
+          icon: "fa-dumbbell",
+        },
+        {
+          name: "Cronometer",
+          url: "https://cronometer.com/",
+          desc: "Nutrition tracker.",
+          cat: "Health",
+          icon: "fa-carrot",
+        },
+        {
+          name: "Headspace",
+          url: "https://www.headspace.com/",
+          desc: "Meditation and sleep.",
+          cat: "Wellness",
+          icon: "fa-spa",
+        },
+        {
+          name: "Calm",
+          url: "https://www.calm.com/",
+          desc: "Meditation app.",
+          cat: "Wellness",
+          icon: "fa-water",
+        },
+        {
+          name: "750 Words",
+          url: "https://750words.com/",
+          desc: "Daily writing habit.",
+          cat: "Writing",
+          icon: "fa-pen",
+        },
+        {
+          name: "ZenPen",
+          url: "http://www.zenpen.io/",
+          desc: "Minimalist writing zone.",
+          cat: "Writing",
+          icon: "fa-pen-fancy",
+        },
+        {
+          name: "WordCounter",
+          url: "https://wordcounter.net/",
+          desc: "Count words and chars.",
+          cat: "Writing",
+          icon: "fa-calculator",
+        },
+        {
+          name: "Thesaurus.com",
+          url: "https://www.thesaurus.com/",
+          desc: "Synonyms.",
+          cat: "Writing",
+          icon: "fa-book",
+        },
+        {
+          name: "Urban Dictionary",
+          url: "https://www.urbandictionary.com/",
+          desc: "Slang dictionary.",
+          cat: "Fun",
+          icon: "fa-book-skull",
+        },
+        {
+          name: "Know Your Meme",
+          url: "https://knowyourmeme.com/",
+          desc: "Internet culture database.",
+          cat: "Fun",
+          icon: "fa-face-laugh-squint",
+        },
+        {
+          name: "IMDb",
+          url: "https://www.imdb.com/",
+          desc: "Movie database.",
+          cat: "Info",
+          icon: "fa-film",
+        },
+        {
+          name: "Rotten Tomatoes",
+          url: "https://www.rottentomatoes.com/",
+          desc: "Movie reviews.",
+          cat: "Info",
+          icon: "fa-lemon",
+        },
+        {
+          name: "Letterboxd",
+          url: "https://letterboxd.com/",
+          desc: "Social film diary.",
+          cat: "Info",
+          icon: "fa-ticket",
+        },
+        {
+          name: "Goodreads",
+          url: "https://www.goodreads.com/",
+          desc: "Book reviews and lists.",
+          cat: "Info",
+          icon: "fa-book",
+        },
+        {
+          name: "Genius",
+          url: "https://genius.com/",
+          desc: "Song lyrics and meaning.",
+          cat: "Music",
+          icon: "fa-music",
+        },
+        {
+          name: "Discogs",
+          url: "https://www.discogs.com/",
+          desc: "Music database and marketplace.",
+          cat: "Music",
+          icon: "fa-compact-disc",
+        },
+        {
+          name: "Bandcamp",
+          url: "https://bandcamp.com/",
+          desc: "Support independent artists.",
+          cat: "Music",
+          icon: "fa-campground",
+        },
+        {
+          name: "SoundCloud",
+          url: "https://soundcloud.com/",
+          desc: "Discover audio.",
+          cat: "Music",
+          icon: "fa-cloud",
+        },
+        {
+          name: "Mixcloud",
+          url: "https://www.mixcloud.com/",
+          desc: "DJ mixes and radio.",
+          cat: "Music",
+          icon: "fa-headphones",
+        },
+        {
+          name: "Spotify",
+          url: "https://open.spotify.com/",
+          desc: "Music streaming.",
+          cat: "Music",
+          icon: "fa-spotify",
+        },
+        {
+          name: "Twitch",
+          url: "https://www.twitch.tv/",
+          desc: "Live streaming.",
+          cat: "Fun",
+          icon: "fa-twitch",
+        },
+        {
+          name: "Discord",
+          url: "https://discord.com/",
+          desc: "Chat for communities.",
+          cat: "Social",
+          icon: "fa-discord",
+        },
+        {
+          name: "Reddit",
+          url: "https://www.reddit.com/",
+          desc: "Front page of the internet.",
+          cat: "Social",
+          icon: "fa-reddit",
+        },
+        {
+          name: "Pinterest",
+          url: "https://www.pinterest.com/",
+          desc: "Visual discovery engine.",
+          cat: "Social",
+          icon: "fa-pinterest",
+        },
+        {
+          name: "Tumblr",
+          url: "https://www.tumblr.com/",
+          desc: "Microblogging.",
+          cat: "Social",
+          icon: "fa-tumblr",
+        },
+        {
+          name: "DeviantArt",
+          url: "https://www.deviantart.com/",
+          desc: "Art community.",
+          cat: "Art",
+          icon: "fa-paint-brush",
+        },
+        {
+          name: "Product Hunt",
+          url: "https://www.producthunt.com/",
+          desc: "New products daily.",
+          cat: "Tech",
+          icon: "fa-p",
+        },
+        {
+          name: "Hacker News",
+          url: "https://news.ycombinator.com/",
+          desc: "Tech news.",
+          cat: "Tech",
+          icon: "fa-hacker-news",
+        },
+        {
+          name: "TechCrunch",
+          url: "https://techcrunch.com/",
+          desc: "Startup news.",
+          cat: "Tech",
+          icon: "fa-rss",
+        },
+        {
+          name: "The Verge",
+          url: "https://www.theverge.com/",
+          desc: "Tech and culture.",
+          cat: "Tech",
+          icon: "fa-mobile",
+        },
+        {
+          name: "Wired",
+          url: "https://www.wired.com/",
+          desc: "Tech magazine.",
+          cat: "Tech",
+          icon: "fa-plug",
+        },
+        {
+          name: "Ars Technica",
+          url: "https://arstechnica.com/",
+          desc: "Tech expertise.",
+          cat: "Tech",
+          icon: "fa-microchip",
+        },
+        {
+          name: "Medium",
+          url: "https://medium.com/",
+          desc: "Read and write.",
+          cat: "Writing",
+          icon: "fa-medium",
+        },
+        {
+          name: "Substack",
+          url: "https://substack.com/",
+          desc: "Newsletters.",
+          cat: "Writing",
+          icon: "fa-newspaper",
+        },
+        {
+          name: "Pocket",
+          url: "https://getpocket.com/",
+          desc: "Save for later.",
+          cat: "Tool",
+          icon: "fa-get-pocket",
+        },
+        {
+          name: "Feedly",
+          url: "https://feedly.com/",
+          desc: "RSS aggregator.",
+          cat: "Tool",
+          icon: "fa-rss-square",
+        },
+        {
+          name: "Flipboard",
+          url: "https://flipboard.com/",
+          desc: "Curated stories.",
+          cat: "Content",
+          icon: "fa-book-open",
+        },
+        {
+          name: "Wikipedia",
+          url: "https://www.wikipedia.org/",
+          desc: "Free encyclopedia.",
+          cat: "Info",
+          icon: "fa-w",
+        },
+        {
+          name: "Wiktionary",
+          url: "https://www.wiktionary.org/",
+          desc: "Free dictionary.",
+          cat: "Info",
+          icon: "fa-book",
+        },
+        {
+          name: "Wikivoyage",
+          url: "https://www.wikivoyage.org/",
+          desc: "Travel guide.",
+          cat: "Travel",
+          icon: "fa-suitcase",
+        },
+        {
+          name: "OpenStreetMap",
+          url: "https://www.openstreetmap.org/",
+          desc: "Free editable map.",
+          cat: "Map",
+          icon: "fa-map",
+        },
+        {
+          name: "NASA",
+          url: "https://www.nasa.gov/",
+          desc: "Space agency.",
+          cat: "Space",
+          icon: "fa-rocket",
+        },
+        {
+          name: "Space.com",
+          url: "https://www.space.com/",
+          desc: "Space news.",
+          cat: "Space",
+          icon: "fa-user-astronaut",
+        },
+        {
+          name: "National Geographic",
+          url: "https://www.nationalgeographic.com/",
+          desc: "Science and nature.",
+          cat: "Science",
+          icon: "fa-leaf",
+        },
+        {
+          name: "Scientific American",
+          url: "https://www.scientificamerican.com/",
+          desc: "Science magazine.",
+          cat: "Science",
+          icon: "fa-flask",
+        },
+        {
+          name: "Nature",
+          url: "https://www.nature.com/",
+          desc: "Science journal.",
+          cat: "Science",
+          icon: "fa-dna",
+        },
+        {
+          name: "ScienceDaily",
+          url: "https://www.sciencedaily.com/",
+          desc: "Research news.",
+          cat: "Science",
+          icon: "fa-atom",
+        },
+        {
+          name: "Phys.org",
+          url: "https://phys.org/",
+          desc: "Physics news.",
+          cat: "Science",
+          icon: "fa-magnet",
+        },
+        {
+          name: "New Scientist",
+          url: "https://www.newscientist.com/",
+          desc: "Science news.",
+          cat: "Science",
+          icon: "fa-microscope",
+        },
+        {
+          name: "Smithsonian Magazine",
+          url: "https://www.smithsonianmag.com/",
+          desc: "History and science.",
+          cat: "Science",
+          icon: "fa-museum",
+        },
+        {
+          name: "Britannica",
+          url: "https://www.britannica.com/",
+          desc: "Encyclopedia.",
+          cat: "Info",
+          icon: "fa-book-atlas",
+        },
+        {
+          name: "Merriam-Webster",
+          url: "https://www.merriam-webster.com/",
+          desc: "Dictionary.",
+          cat: "Info",
+          icon: "fa-book",
+        },
+        {
+          name: "Cambridge Dictionary",
+          url: "https://dictionary.cambridge.org/",
+          desc: "English dictionary.",
+          cat: "Info",
+          icon: "fa-book",
+        },
+        {
+          name: "Oxford Learners Dictionaries",
+          url: "https://www.oxfordlearnersdictionaries.com/",
+          desc: "Learner's dictionary.",
+          cat: "Info",
+          icon: "fa-graduation-cap",
+        },
+        {
+          name: "CNET",
+          url: "https://www.cnet.com/",
+          desc: "Tech reviews.",
+          cat: "Tech",
+          icon: "fa-star",
+        },
+        {
+          name: "Tom's Guide",
+          url: "https://www.tomsguide.com/",
+          desc: "Tech guides.",
+          cat: "Tech",
+          icon: "fa-book",
+        },
+        {
+          name: "PCMag",
+          url: "https://www.pcmag.com/",
+          desc: "PC reviews.",
+          cat: "Tech",
+          icon: "fa-desktop",
+        },
+        {
+          name: "Android Authority",
+          url: "https://www.androidauthority.com/",
+          desc: "Android news.",
+          cat: "Tech",
+          icon: "fa-android",
+        },
+        {
+          name: "9to5Mac",
+          url: "https://9to5mac.com/",
+          desc: "Apple news.",
+          cat: "Tech",
+          icon: "fa-apple",
+        },
+        {
+          name: "MacRumors",
+          url: "https://www.macrumors.com/",
+          desc: "Apple rumors.",
+          cat: "Tech",
+          icon: "fa-apple",
+        },
+        {
+          name: "XDA Developers",
+          url: "https://www.xda-developers.com/",
+          desc: "Mobile development.",
+          cat: "Dev",
+          icon: "fa-mobile-alt",
+        },
+        {
+          name: "Stack Overflow",
+          url: "https://stackoverflow.com/",
+          desc: "Developer Q&A.",
+          cat: "Dev",
+          icon: "fa-layer-group",
+        },
+        {
+          name: "GitHub",
+          url: "https://github.com/",
+          desc: "Code hosting.",
+          cat: "Dev",
+          icon: "fa-github",
+        },
+        {
+          name: "GitLab",
+          url: "https://gitlab.com/",
+          desc: "DevOps platform.",
+          cat: "Dev",
+          icon: "fa-gitlab",
+        },
+        {
+          name: "Bitbucket",
+          url: "https://bitbucket.org/",
+          desc: "Git solution.",
+          cat: "Dev",
+          icon: "fa-bitbucket",
+        },
+        {
+          name: "CodePen",
+          url: "https://codepen.io/",
+          desc: "Social dev environment.",
+          cat: "Dev",
+          icon: "fa-codepen",
+        },
+        {
+          name: "JSFiddle",
+          url: "https://jsfiddle.net/",
+          desc: "Code playground.",
+          cat: "Dev",
+          icon: "fa-js",
+        },
+        {
+          name: "Replit",
+          url: "https://replit.com/",
+          desc: "Online IDE.",
+          cat: "Dev",
+          icon: "fa-terminal",
+        },
+        {
+          name: "Glitch",
+          url: "https://glitch.com/",
+          desc: "Create web apps.",
+          cat: "Dev",
+          icon: "fa-fish",
+        },
+        {
+          name: "Heroku",
+          url: "https://www.heroku.com/",
+          desc: "Cloud platform.",
+          cat: "Dev",
+          icon: "fa-cloud-upload",
+        },
+        {
+          name: "DigitalOcean",
+          url: "https://www.digitalocean.com/",
+          desc: "Cloud computing.",
+          cat: "Dev",
+          icon: "fa-server",
+        },
+        {
+          name: "AWS",
+          url: "https://aws.amazon.com/",
+          desc: "Amazon web services.",
+          cat: "Dev",
+          icon: "fa-cloud",
+        },
+        {
+          name: "Google Cloud",
+          url: "https://cloud.google.com/",
+          desc: "Google cloud.",
+          cat: "Dev",
+          icon: "fa-google",
+        },
+        {
+          name: "Azure",
+          url: "https://azure.microsoft.com/",
+          desc: "Microsoft cloud.",
+          cat: "Dev",
+          icon: "fa-microsoft",
+        },
+        {
+          name: "Vercel",
+          url: "https://vercel.com/",
+          desc: "Frontend platform.",
+          cat: "Dev",
+          icon: "fa-triangle-exclamation",
+        },
+        {
+          name: "Netlify",
+          url: "https://www.netlify.com/",
+          desc: "Web hosting.",
+          cat: "Dev",
+          icon: "fa-diamond",
+        },
+        {
+          name: "Supabase",
+          url: "https://supabase.com/",
+          desc: "Firebase alternative.",
+          cat: "Dev",
+          icon: "fa-bolt",
+        },
+        {
+          name: "Firebase",
+          url: "https://firebase.google.com/",
+          desc: "App platform.",
+          cat: "Dev",
+          icon: "fa-fire",
+        },
+        {
+          name: "Docker",
+          url: "https://www.docker.com/",
+          desc: "Container platform.",
+          cat: "Dev",
+          icon: "fa-docker",
+        },
+        {
+          name: "Kubernetes",
+          url: "https://kubernetes.io/",
+          desc: "Container orchestration.",
+          cat: "Dev",
+          icon: "fa-dharmachakra",
+        },
+        {
+          name: "Linux",
+          url: "https://www.linux.org/",
+          desc: "Operating system.",
+          cat: "Tech",
+          icon: "fa-linux",
+        },
+        {
+          name: "Ubuntu",
+          url: "https://ubuntu.com/",
+          desc: "Linux distro.",
+          cat: "Tech",
+          icon: "fa-ubuntu",
+        },
+        {
+          name: "Arch Linux",
+          url: "https://archlinux.org/",
+          desc: "Linux distro.",
+          cat: "Tech",
+          icon: "fa-box",
+        },
+        {
+          name: "Raspberry Pi",
+          url: "https://www.raspberrypi.org/",
+          desc: "Tiny computer.",
+          cat: "Tech",
+          icon: "fa-raspberry-pi",
+        },
+        {
+          name: "Arduino",
+          url: "https://www.arduino.cc/",
+          desc: "Electronics platform.",
+          cat: "Tech",
+          icon: "fa-microchip",
+        },
+        {
+          name: "Adafruit",
+          url: "https://www.adafruit.com/",
+          desc: "DIY electronics.",
+          cat: "Tech",
+          icon: "fa-robot",
+        },
+        {
+          name: "SparkFun",
+          url: "https://www.sparkfun.com/",
+          desc: "Electronics parts.",
+          cat: "Tech",
+          icon: "fa-bolt",
+        },
+        {
+          name: "Hackaday",
+          url: "https://hackaday.com/",
+          desc: "Hardware hacks.",
+          cat: "Tech",
+          icon: "fa-wrench",
+        },
+        {
+          name: "Make Magazine",
+          url: "https://makezine.com/",
+          desc: "DIY projects.",
+          cat: "DIY",
+          icon: "fa-hammer",
+        },
+        {
+          name: "Thingiverse",
+          url: "https://www.thingiverse.com/",
+          desc: "3D printing models.",
+          cat: "DIY",
+          icon: "fa-cube",
+        },
+        {
+          name: "Printables",
+          url: "https://www.printables.com/",
+          desc: "3D models.",
+          cat: "DIY",
+          icon: "fa-shapes",
+        },
+        {
+          name: "Cults3D",
+          url: "https://cults3d.com/",
+          desc: "3D model market.",
+          cat: "DIY",
+          icon: "fa-shop",
+        },
+        {
+          name: "Blender",
+          url: "https://www.blender.org/",
+          desc: "3D creation suite.",
+          cat: "Art",
+          icon: "fa-cube",
+        },
+        {
+          name: "Unity",
+          url: "https://unity.com/",
+          desc: "Game engine.",
+          cat: "Dev",
+          icon: "fa-gamepad",
+        },
+        {
+          name: "Unreal Engine",
+          url: "https://www.unrealengine.com/",
+          desc: "Game engine.",
+          cat: "Dev",
+          icon: "fa-u",
+        },
+        {
+          name: "Godot",
+          url: "https://godotengine.org/",
+          desc: "Open source game engine.",
+          cat: "Dev",
+          icon: "fa-robot",
+        },
+        {
+          name: "Steam",
+          url: "https://store.steampowered.com/",
+          desc: "Game store.",
+          cat: "Game",
+          icon: "fa-steam",
+        },
+        {
+          name: "Epic Games",
+          url: "https://store.epicgames.com/",
+          desc: "Game store.",
+          cat: "Game",
+          icon: "fa-gamepad",
+        },
+        {
+          name: "GOG",
+          url: "https://www.gog.com/",
+          desc: "DRM-free games.",
+          cat: "Game",
+          icon: "fa-ghost",
+        },
+        {
+          name: "Itch.io",
+          url: "https://itch.io/",
+          desc: "Indie games.",
+          cat: "Game",
+          icon: "fa-gamepad",
+        },
+        {
+          name: "Humble Bundle",
+          url: "https://www.humblebundle.com/",
+          desc: "Game bundles.",
+          cat: "Game",
+          icon: "fa-box-open",
+        },
+        {
+          name: "Nexus Mods",
+          url: "https://www.nexusmods.com/",
+          desc: "Game mods.",
+          cat: "Game",
+          icon: "fa-puzzle-piece",
+        },
+        {
+          name: "ModDB",
+          url: "https://www.moddb.com/",
+          desc: "Game mods.",
+          cat: "Game",
+          icon: "fa-database",
+        },
+        {
+          name: "Speedrun.com",
+          url: "https://www.speedrun.com/",
+          desc: "Speedrun records.",
+          cat: "Game",
+          icon: "fa-stopwatch",
+        },
+        {
+          name: "Metacritic",
+          url: "https://www.metacritic.com/",
+          desc: "Review aggregator.",
+          cat: "Info",
+          icon: "fa-star-half-stroke",
+        },
+        {
+          name: "IGN",
+          url: "https://www.ign.com/",
+          desc: "Game news.",
+          cat: "Game",
+          icon: "fa-fire",
+        },
+        {
+          name: "GameSpot",
+          url: "https://www.gamespot.com/",
+          desc: "Game news.",
+          cat: "Game",
+          icon: "fa-gamepad",
+        },
+        {
+          name: "Eurogamer",
+          url: "https://www.eurogamer.net/",
+          desc: "European gaming news.",
+          cat: "Game",
+          icon: "fa-gamepad",
+        },
+        {
+          name: "Kotaku",
+          url: "https://kotaku.com/",
+          desc: "Gaming blog.",
+          cat: "Game",
+          icon: "fa-gamepad",
+        },
+        {
+          name: "Polygon",
+          url: "https://www.polygon.com/",
+          desc: "Gaming news.",
+          cat: "Game",
+          icon: "fa-shapes",
+        },
+        {
+          name: "Rock Paper Shotgun",
+          url: "https://www.rockpapershotgun.com/",
+          desc: "PC gaming.",
+          cat: "Game",
+          icon: "fa-desktop",
+        },
+        {
+          name: "PC Gamer",
+          url: "https://www.pcgamer.com/",
+          desc: "PC gaming magazine.",
+          cat: "Game",
+          icon: "fa-desktop",
+        },
+        {
+          name: "Nintendo Life",
+          url: "https://www.nintendolife.com/",
+          desc: "Nintendo news.",
+          cat: "Game",
+          icon: "fa-gamepad",
+        },
+        {
+          name: "Push Square",
+          url: "https://www.pushsquare.com/",
+          desc: "PlayStation news.",
+          cat: "Game",
+          icon: "fa-gamepad",
+        },
+        {
+          name: "Pure Xbox",
+          url: "https://www.purexbox.com/",
+          desc: "Xbox news.",
+          cat: "Game",
+          icon: "fa-gamepad",
+        },
+        {
+          name: "Gematsu",
+          url: "https://www.gematsu.com/",
+          desc: "Japanese game news.",
+          cat: "Game",
+          icon: "fa-gamepad",
+        },
+        {
+          name: "Serebii",
+          url: "https://www.serebii.net/",
+          desc: "Pokemon news.",
+          cat: "Game",
+          icon: "fa-paw",
+        },
+        {
+          name: "Bulbapedia",
+          url: "https://bulbapedia.bulbagarden.net/",
+          desc: "Pokemon encyclopedia.",
+          cat: "Game",
+          icon: "fa-book",
+        },
+        {
+          name: "Smogon",
+          url: "https://www.smogon.com/",
+          desc: "Competitive Pokemon.",
+          cat: "Game",
+          icon: "fa-chess-pawn",
+        },
+        {
+          name: "Zelda Dungeon",
+          url: "https://www.zeldadungeon.net/",
+          desc: "Zelda guides.",
+          cat: "Game",
+          icon: "fa-shield",
+        },
+        {
+          name: "Mario Wiki",
+          url: "https://www.mariowiki.com/",
+          desc: "Mario encyclopedia.",
+          cat: "Game",
+          icon: "fa-star",
+        },
+        {
+          name: "Combine OverWiki",
+          url: "https://combineoverwiki.net/",
+          desc: "Half-Life wiki.",
+          cat: "Game",
+          icon: "fa-crowbar",
+        },
+        {
+          name: "Unofficial Elder Scrolls Pages",
+          url: "https://en.uesp.net/",
+          desc: "Elder Scrolls wiki.",
+          cat: "Game",
+          icon: "fa-scroll",
+        },
+        {
+          name: "Fallout Wiki",
+          url: "https://fallout.fandom.com/",
+          desc: "Fallout wiki.",
+          cat: "Game",
+          icon: "fa-radiation",
+        },
+        {
+          name: "Wookieepedia",
+          url: "https://starwars.fandom.com/",
+          desc: "Star Wars wiki.",
+          cat: "Info",
+          icon: "fa-jedi",
+        },
+        {
+          name: "Memory Alpha",
+          url: "https://memory-alpha.fandom.com/",
+          desc: "Star Trek wiki.",
+          cat: "Info",
+          icon: "fa-hand-spock",
+        },
+        {
+          name: "Tardis Wiki",
+          url: "https://tardis.fandom.com/",
+          desc: "Doctor Who wiki.",
+          cat: "Info",
+          icon: "fa-clock",
+        },
+        {
+          name: "One Piece Wiki",
+          url: "https://onepiece.fandom.com/",
+          desc: "One Piece wiki.",
+          cat: "Info",
+          icon: "fa-skull-crossbones",
+        },
+        {
+          name: "Narutopedia",
+          url: "https://naruto.fandom.com/",
+          desc: "Naruto wiki.",
+          cat: "Info",
+          icon: "fa-leaf",
+        },
+        {
+          name: "Dragon Ball Wiki",
+          url: "https://dragonball.fandom.com/",
+          desc: "Dragon Ball wiki.",
+          cat: "Info",
+          icon: "fa-dragon",
+        },
+        {
+          name: "Marvel Database",
+          url: "https://marvel.fandom.com/",
+          desc: "Marvel wiki.",
+          cat: "Info",
+          icon: "fa-mask",
+        },
+        {
+          name: "DC Database",
+          url: "https://dc.fandom.com/",
+          desc: "DC wiki.",
+          cat: "Info",
+          icon: "fa-mask",
+        },
+        {
+          name: "TV Tropes",
+          url: "https://tvtropes.org/",
+          desc: "Writing tropes.",
+          cat: "Fun",
+          icon: "fa-book",
+        },
+        {
+          name: "SCP Foundation",
+          url: "https://scp-wiki.wikidot.com/",
+          desc: "Collaborative fiction.",
+          cat: "Fun",
+          icon: "fa-file-shield",
+        },
+        {
+          name: "Creepypasta",
+          url: "https://www.creepypasta.com/",
+          desc: "Horror stories.",
+          cat: "Fun",
+          icon: "fa-ghost",
+        },
+        {
+          name: "Nosleep",
+          url: "https://www.reddit.com/r/nosleep/",
+          desc: "Realistic horror stories.",
+          cat: "Fun",
+          icon: "fa-bed",
+        },
+        {
+          name: "Writing Prompts",
+          url: "https://www.reddit.com/r/WritingPrompts/",
+          desc: "Creative writing prompts.",
+          cat: "Writing",
+          icon: "fa-pen",
+        },
+        {
+          name: "FanFiction.net",
+          url: "https://www.fanfiction.net/",
+          desc: "Fan fiction.",
+          cat: "Writing",
+          icon: "fa-book",
+        },
+        {
+          name: "Archive of Our Own",
+          url: "https://archiveofourown.org/",
+          desc: "Transformative works.",
+          cat: "Writing",
+          icon: "fa-book",
+        },
+        {
+          name: "Wattpad",
+          url: "https://www.wattpad.com/",
+          desc: "Stories and books.",
+          cat: "Writing",
+          icon: "fa-book",
+        },
+        {
+          name: "Royal Road",
+          url: "https://www.royalroad.com/",
+          desc: "Web novels.",
+          cat: "Writing",
+          icon: "fa-road",
+        },
+        {
+          name: "Webtoon",
+          url: "https://www.webtoons.com/",
+          desc: "Web comics.",
+          cat: "Art",
+          icon: "fa-book-open",
+        },
+        {
+          name: "Tapas",
+          url: "https://tapas.io/",
+          desc: "Comics and novels.",
+          cat: "Art",
+          icon: "fa-book",
+        },
+        {
+          name: "Crunchyroll",
+          url: "https://www.crunchyroll.com/",
+          desc: "Anime streaming.",
+          cat: "Fun",
+          icon: "fa-play",
+        },
+        {
+          name: "Funimation",
+          url: "https://www.funimation.com/",
+          desc: "Anime streaming.",
+          cat: "Fun",
+          icon: "fa-play",
+        },
+        {
+          name: "MyAnimeList",
+          url: "https://myanimelist.net/",
+          desc: "Anime database.",
+          cat: "Info",
+          icon: "fa-list",
+        },
+        {
+          name: "AniList",
+          url: "https://anilist.co/",
+          desc: "Anime tracker.",
+          cat: "Info",
+          icon: "fa-list-check",
+        },
+        {
+          name: "MangaDex",
+          url: "https://mangadex.org/",
+          desc: "Manga reader.",
+          cat: "Art",
+          icon: "fa-book-open",
+        },
+        {
+          name: "Viz Media",
+          url: "https://www.viz.com/",
+          desc: "Manga publisher.",
+          cat: "Art",
+          icon: "fa-book",
+        },
+        {
+          name: "Shonen Jump",
+          url: "https://www.viz.com/shonenjump",
+          desc: "Manga anthology.",
+          cat: "Art",
+          icon: "fa-book",
+        },
+        {
+          name: "Comixology",
+          url: "https://www.amazon.com/comixology",
+          desc: "Digital comics.",
+          cat: "Art",
+          icon: "fa-book",
+        },
+        {
+          name: "Marvel Unlimited",
+          url: "https://www.marvel.com/unlimited",
+          desc: "Marvel comics.",
+          cat: "Art",
+          icon: "fa-mask",
+        },
+        {
+          name: "DC Universe Infinite",
+          url: "https://www.dcuniverseinfinite.com/",
+          desc: "DC comics.",
+          cat: "Art",
+          icon: "fa-mask",
+        },
+        {
+          name: "Gog",
+          url: "https://www.gog.com",
+          desc: "Good old Games",
+          cat: "Game",
+          icon: "fa-gamepad",
+        },
+      ];
+
+      // --- DOM ELEMENTS ---
+      const container = document.getElementById("grid-container");
+      const countDisplay = document.getElementById("count-display");
+      const filtersContainer = document.getElementById("category-filters");
+
+      let currentFilter = "All";
+
+      // --- RENDER CATEGORY FILTERS ---
+      function renderFilters() {
+        // Extract unique categories and sort alphabetically
+        const categories = ["All", ...new Set(sites.map((s) => s.cat))].sort();
+        filtersContainer.innerHTML = "";
+
+        categories.forEach((cat) => {
+          const btn = document.createElement("button");
+          btn.className = `filter-chip px-4 py-1.5 rounded-full border border-neutral-700 bg-neutral-900 text-gray-400 text-xs font-bold hover:border-neutral-500 hover:text-white uppercase ${
+            cat === "All" ? "active" : ""
+          }`;
+          btn.innerText = cat;
+          btn.onclick = () => filterBy(cat);
+          filtersContainer.appendChild(btn);
+        });
+      }
+
+      // --- FILTER FUNCTION ---
+      window.filterBy = (category) => {
+        currentFilter = category;
+
+        // Update UI chips
+        const buttons = filtersContainer.querySelectorAll("button");
+        buttons.forEach((btn) => {
+          if (btn.innerText === category) {
+            btn.classList.add("active");
+            btn.scrollIntoView({
+              behavior: "smooth",
+              block: "nearest",
+              inline: "center",
+            });
+          } else {
+            btn.classList.remove("active");
+          }
+        });
+
+        // Filter Data
+        if (category === "All") {
+          renderGrid(sites);
+        } else {
+          const filtered = sites.filter((s) => s.cat === category);
+          renderGrid(filtered);
+        }
+      };
+
+      // --- PROFILE TOGGLE ---
+      window.toggleProfile = () => {
+        const modal = document.getElementById("profile-modal");
+        const card = document.getElementById("profile-card");
+
+        if (modal.classList.contains("opacity-0")) {
+          // Open
+          modal.classList.remove("opacity-0", "pointer-events-none");
+          card.classList.remove("scale-95");
+          card.classList.add("scale-100");
+        } else {
+          // Close
+          modal.classList.add("opacity-0", "pointer-events-none");
+          card.classList.remove("scale-100");
+          card.classList.add("scale-95");
+        }
+      };
+
+      // --- RENDER GRID ---
+      function renderGrid(sitesToRender = sites) {
+        container.innerHTML = ""; // Clear current
+
+        if (sitesToRender.length === 0) {
+          container.innerHTML = `<div class="col-span-full text-center text-gray-500 py-12">No sites found in this category.</div>`;
+          countDisplay.innerText = `0 SITES`;
+          return;
+        }
+
+        sitesToRender.forEach((site) => {
+          const card = document.createElement("div");
+          const isRecommendation = site.reason ? true : false;
+
+          card.className = `site-card relative flex flex-col justify-between bg-neutral-900 border border-neutral-800 p-6 rounded-lg group ${
+            isRecommendation
+              ? "ai-highlight"
+              : "hover:bg-neutral-800 hover:border-white/30"
+          }`;
+          card.id = `card-${site.name.replace(/[^a-zA-Z0-9]/g, "-")}`; // Safer ID
+
+          let htmlContent = `
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="category-tag px-2 py-1 bg-white/5 rounded text-gray-400 uppercase font-bold group-hover:bg-white/10 group-hover:text-white transition-colors">
+                                ${site.cat}
+                            </span>
+                            <div class="flex gap-2">
+                                <button onclick="window.getInsight('${site.name.replace(
+                                  /'/g,
+                                  "\\'"
+                                )}', '${site.desc.replace(
+            /'/g,
+            "\\'"
+          )}')" title="Get AI Insight" class="text-gray-600 hover:text-purple-400 transition-colors w-6 h-6 flex items-center justify-center">
+                                    <i class="fa-solid fa-wand-magic-sparkles text-sm"></i>
+                                </button>
+                                <i class="fa-solid ${
+                                  site.icon
+                                } text-gray-600 text-xl group-hover:text-white transition-colors"></i>
+                            </div>
+                        </div>
+                        <h2 class="text-xl font-semibold text-white mb-2 decoration-1 underline-offset-4 decoration-gray-500">
+                            <a href="${
+                              site.url
+                            }" target="_blank" class="hover:underline">${
+            site.name
+          }</a>
+                        </h2>
+                        <p class="text-gray-400 text-sm leading-relaxed" id="desc-${site.name.replace(
+                          /[^a-zA-Z0-9]/g,
+                          "-"
+                        )}">
+                            ${
+                              isRecommendation
+                                ? `<span class="text-purple-400 font-semibold mb-1 block">✨ ${site.reason}</span>`
+                                : ""
+                            }
+                            ${site.desc}
+                        </p>
+                    </div>
+                    <div class="mt-4 flex items-center text-xs text-gray-500 group-hover:text-white transition-colors">
+                        <a href="${
+                          site.url
+                        }" target="_blank" class="flex items-center">
+                            <span>VISIT SITE</span>
+                            <i class="fa-solid fa-arrow-right ml-2 transform group-hover:translate-x-1 transition-transform"></i>
+                        </a>
+                    </div>
+                `;
+
+          card.innerHTML = htmlContent;
+          container.appendChild(card);
+        });
+        countDisplay.innerText = `${sitesToRender.length} SITES`;
+      }
+
+      // --- GEMINI: AI CURATOR (SEARCH) ---
+      window.askCurator = async () => {
+        const input = document.getElementById("ai-search-input");
+        const status = document.getElementById("ai-status");
+        const btn = document.getElementById("btn-curator");
+        const query = input.value.trim();
+
+        if (!query) {
+          renderGrid(sites);
+          status.innerText = "";
+          filterBy("All"); // Reset filters
+          return;
+        }
+
+        // UI Loading State
+        status.innerText = "Curating...";
+        status.classList.add("animate-pulse");
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+        container.style.opacity = "0.5";
+
+        try {
+          // We send a simplified list to save tokens, AI knows most of these sites anyway or can infer from name/desc
+          const siteData = sites.map((s) => ({
+            name: s.name,
+            desc: s.desc,
+            cat: s.cat,
+          }));
+
+          const prompt = `
+                    You are a web curator. Here is a list of websites: ${JSON.stringify(
+                      siteData
+                    )}.
+                    The user asks: "${query}".
+                    
+                    Return a JSON object with this exact schema:
+                    {
+                        "recommendations": [
+                            { "name": "Exact Name From List", "reason": "Short, punchy reason why it fits." }
+                        ]
+                    }
+                    Select exactly the top 3-6 websites that best match the user's vibe or request.
+                `;
+
+          const result = await model.generateContent({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json" },
+          });
+
+          const response = JSON.parse(result.response.text());
+          const recs = response.recommendations;
+
+          const matchedSites = [];
+          recs.forEach((rec) => {
+            const original = sites.find((s) => s.name === rec.name);
+            if (original) {
+              matchedSites.push({ ...original, reason: rec.reason });
+            }
+          });
+
+          // Reset filter UI visually to show we are in a special "AI" mode or just show results
+          // Simplest is to just render the grid with matches
+          renderGrid(matchedSites);
+          status.innerText = `Found ${matchedSites.length} matches.`;
+
+          // Deselect all chips
+          document
+            .querySelectorAll(".filter-chip")
+            .forEach((b) => b.classList.remove("active"));
+        } catch (error) {
+          console.error("AI Error:", error);
+          status.innerText = "AI Error. Try again.";
+        } finally {
+          status.classList.remove("animate-pulse");
+          btn.innerText = "ASK";
+          container.style.opacity = "1";
+        }
+      };
+
+      // --- GEMINI: INSIGHT ---
+      window.getInsight = async (siteName, originalDesc) => {
+        const safeId = siteName.replace(/[^a-zA-Z0-9]/g, "-");
+        const descEl = document.getElementById(`desc-${safeId}`);
+
+        if (descEl.dataset.loading === "true") return;
+        descEl.dataset.loading = "true";
+
+        if (!descEl.dataset.original) {
+          descEl.dataset.original = descEl.innerHTML;
+        }
+
+        descEl.innerHTML = `<span class="text-purple-400 animate-pulse"><i class="fa-solid fa-sparkles"></i> Digging for secrets...</span>`;
+
+        try {
+          const prompt = `
+                    The user is interested in the website '${siteName}' described as '${originalDesc}'.
+                    Give me a single, short (max 2 sentences) "Pro Tip" or "Fun Fact" or "Hidden Gem" about using this specific website.
+                    Start the sentence with "✨ Tip:" or "✨ Fact:".
+                `;
+
+          const result = await model.generateContent({
+            contents: [{ parts: [{ text: prompt }] }],
+          });
+
+          const insight = result.response.text();
+
+          descEl.innerHTML = `<span class="text-purple-300 font-medium">${insight}</span> <br><button onclick="resetDesc('${safeId}')" class="text-[10px] uppercase tracking-widest text-gray-600 hover:text-white mt-2 underline">Show Description</button>`;
+        } catch (error) {
+          descEl.innerHTML = descEl.dataset.original;
+        } finally {
+          descEl.dataset.loading = "false";
+        }
+      };
+
+      window.resetDesc = (safeId) => {
+        const descEl = document.getElementById(`desc-${safeId}`);
+        if (descEl && descEl.dataset.original) {
+          descEl.innerHTML = descEl.dataset.original;
+        }
+      };
+
+      document
+        .getElementById("ai-search-input")
+        .addEventListener("keypress", function (e) {
+          if (e.key === "Enter") askCurator();
+        });
+
+      // Initialize
+      renderFilters();
+      renderGrid(sites);
+    </script>
+  </body>
+</html>
